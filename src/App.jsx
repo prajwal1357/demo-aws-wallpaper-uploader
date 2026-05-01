@@ -9,20 +9,25 @@ function App() {
     if (!file) return alert("Select a file");
 
     try {
-      // Step 1: Get pre-signed URL
-      const res = await fetch(API_URL);
+      const urlWithParams = `${API_URL}?contentType=${encodeURIComponent(file.type)}&fileName=${encodeURIComponent(file.name)}`;
+      const res = await fetch(urlWithParams);
       const data = await res.json();
 
       const uploadUrl = data.uploadUrl;
 
-      // Step 2: Upload to S3
-      await fetch(uploadUrl, {
+      const uploadRes = await fetch(uploadUrl, {
         method: "PUT",
         headers: {
           "Content-Type": file.type,
         },
         body: file,
       });
+
+      if (!uploadRes.ok) {
+        const errorText = await uploadRes.text();
+        console.error("S3 Error Response:", errorText);
+        throw new Error(`S3 upload failed with status ${uploadRes.status}`);
+      }
 
       alert("Upload successful!");
     } catch (err) {
