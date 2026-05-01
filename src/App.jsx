@@ -7,6 +7,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [downloadingKey, setDownloadingKey] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [watermark, setWatermark] = useState("© App by banglorian");
 
   const API_BASE = "https://7y3yd4feld.execute-api.ap-south-1.amazonaws.com/dev";
 
@@ -54,7 +55,7 @@ function App() {
       toast.success("Wallpaper uploaded successfully!", { id: toastId });
     } catch (err) {
       console.error(err);
-      toast.error("Upload failed. Please try again.");
+      toast.error("Upload failed. Please try again.", { id: toastId });
     } finally {
       setLoading(false);
     }
@@ -65,7 +66,7 @@ function App() {
     try {
       setDownloadingKey(key);
 
-      const res = await fetch(`${API_BASE}/download?key=${key}`);
+      const res = await fetch(`${API_BASE}/download?key=${key}&watermark=${encodeURIComponent(watermark)}`);
       if (!res.ok) throw new Error("Failed to download");
 
       // The backend returns an image directly now, not JSON!
@@ -195,9 +196,24 @@ function App() {
 
       {/* Gallery Section */}
       <section className="max-w-7xl mx-auto px-6 py-12">
-        <div className="flex items-center justify-between mb-8">
-          <h3 className="text-2xl font-bold text-white">Recent Uploads</h3>
-          <span className="bg-slate-800 text-cyan-400 text-xs font-semibold px-3 py-1 rounded-full">{images.length} Wallpapers</span>
+        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+          <div className="flex items-center gap-4">
+            <h3 className="text-2xl font-bold text-white">Recent Uploads</h3>
+            <span className="bg-slate-800 text-cyan-400 text-xs font-semibold px-3 py-1 rounded-full">{images.length} Wallpapers</span>
+          </div>
+
+          <div className="flex items-center gap-3 bg-slate-900/50 p-2 rounded-xl border border-white/5 shadow-lg">
+            <svg className="w-5 h-5 text-slate-400 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <input 
+              type="text" 
+              value={watermark}
+              onChange={(e) => setWatermark(e.target.value)}
+              placeholder="Enter custom watermark..."
+              className="bg-transparent border-none text-white focus:outline-none focus:ring-0 w-64 placeholder:text-slate-600 text-sm"
+            />
+          </div>
         </div>
 
         {images.length === 0 ? (
@@ -213,7 +229,7 @@ function App() {
               <div key={i} className="group relative bg-slate-900 rounded-2xl overflow-hidden shadow-lg border border-white/5 transition-all duration-300 hover:shadow-cyan-500/10 hover:border-cyan-500/30 hover:-translate-y-1">
                 <div className="aspect-[4/3] w-full overflow-hidden bg-slate-800">
                   <img 
-                    src={img.url} 
+                    src={`${API_BASE}/download?key=${encodeURIComponent(img.key)}&watermark=${encodeURIComponent(watermark)}`} 
                     alt="Wallpaper" 
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
