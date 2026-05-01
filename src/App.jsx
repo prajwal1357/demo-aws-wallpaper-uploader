@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
+import { Toaster, toast } from "sonner";
 
 function App() {
   const [file, setFile] = useState(null);
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [downloadingKey, setDownloadingKey] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   const API_BASE = "https://7y3yd4feld.execute-api.ap-south-1.amazonaws.com/dev";
 
@@ -25,10 +27,13 @@ function App() {
 
   // Upload image
   const handleUpload = async () => {
-    if (!file) return alert("Select a file first!");
+    if (!file) return toast.error("Please select a file first!");
 
     try {
       setLoading(true);
+      
+      // We show a loading toast
+      const toastId = toast.loading("Uploading wallpaper...");
 
       // 1. Get presigned URL with file details!
       const urlWithParams = `${API_BASE}/upload-url?contentType=${encodeURIComponent(file.type)}&fileName=${encodeURIComponent(file.name)}`;
@@ -46,9 +51,10 @@ function App() {
 
       setFile(null);
       fetchImages();
+      toast.success("Wallpaper uploaded successfully!", { id: toastId });
     } catch (err) {
       console.error(err);
-      alert("Upload failed");
+      toast.error("Upload failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -74,17 +80,46 @@ function App() {
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
+      
+      toast.success("Download started!");
 
     } catch (err) {
       console.error(err);
-      alert("Download failed");
+      toast.error("Failed to download image.");
     } finally {
       setDownloadingKey(null);
     }
   };
 
+  // Drag and Drop Handlers
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      setFile(e.dataTransfer.files[0]);
+      toast.info(`Selected: ${e.dataTransfer.files[0].name}`);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-cyan-500/30">
+      <Toaster 
+        theme="dark" 
+        position="bottom-right" 
+        toastOptions={{ 
+          className: 'bg-slate-900 border border-cyan-500/30 text-slate-200 shadow-xl shadow-cyan-500/10' 
+        }} 
+      />
       {/* Header */}
       <header className="sticky top-0 z-50 backdrop-blur-md bg-slate-950/80 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -110,9 +145,14 @@ function App() {
           </p>
 
           <div className="bg-slate-900/50 backdrop-blur-sm border border-white/5 rounded-2xl p-8 max-w-md mx-auto shadow-2xl transition-all duration-300 hover:border-cyan-500/30 hover:shadow-cyan-500/10 hover:shadow-2xl">
-            <label className="group relative flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800/50 hover:border-cyan-400 transition-all duration-200">
-              <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                <svg className="w-10 h-10 mb-3 text-slate-400 group-hover:text-cyan-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <label 
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`group relative flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200 ${isDragging ? "bg-slate-800/80 border-cyan-400 scale-[1.02]" : "border-slate-700 hover:bg-slate-800/50 hover:border-cyan-400"}`}
+            >
+              <div className="flex flex-col items-center justify-center pt-5 pb-6 pointer-events-none">
+                <svg className={`w-10 h-10 mb-3 transition-colors ${isDragging ? "text-cyan-400" : "text-slate-400 group-hover:text-cyan-400"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
                 <p className="mb-2 text-sm text-slate-300">
