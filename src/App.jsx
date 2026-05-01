@@ -30,8 +30,9 @@ function App() {
     try {
       setLoading(true);
 
-      // 1. Get presigned URL
-      const res = await fetch(`${API_BASE}/upload-url`);
+      // 1. Get presigned URL with file details!
+      const urlWithParams = `${API_BASE}/upload-url?contentType=${encodeURIComponent(file.type)}&fileName=${encodeURIComponent(file.name)}`;
+      const res = await fetch(urlWithParams);
       const data = await res.json();
 
       // 2. Upload to S3
