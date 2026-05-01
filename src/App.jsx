@@ -206,6 +206,7 @@ function App() {
       <footer className="border-t border-white/10 bg-slate-950 py-10 mt-12">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-slate-500">
           <p>© {new Date().getFullYear()} LuminaWall. All rights reserved.</p>
+          <p>Made with ❤️ using AWS by <span className="font-bold text-cyan-400">Banglorian</span></p>
           <div className="flex gap-6">
             <a href="#" className="hover:text-cyan-400 transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-cyan-400 transition-colors">Terms of Service</a>
