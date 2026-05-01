@@ -3,55 +3,108 @@ import { useState, useEffect } from "react";
 function App() {
   const [file, setFile] = useState(null);
   const [images, setImages] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  const API_BASE = "https://7y3yd4feld.execute-api.ap-south-1.amazonaws.com";
+  const API_BASE = "https://7y3yd4feld.execute-api.ap-south-1.amazonaws.com/dev";
 
+  // Fetch images from backend
   const fetchImages = async () => {
-    const res = await fetch(`${API_BASE}/images`);
-    const data = await res.json();
-    setImages(data);
+    try {
+      const res = await fetch(`${API_BASE}/images`);
+      const data = await res.json();
+      setImages(data);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   useEffect(() => {
     fetchImages();
   }, []);
 
+  // Upload image
   const handleUpload = async () => {
-    if (!file) return alert("Select file");
+    if (!file) return alert("Select a file");
 
-    const urlWithParams = `${API_BASE}/upload-url?contentType=${encodeURIComponent(file.type)}&fileName=${encodeURIComponent(file.name)}`;
-    const res = await fetch(urlWithParams);
-    const data = await res.json();
+    try {
+      setLoading(true);
 
-    await fetch(data.uploadUrl, {
-      method: "PUT",
-      headers: {
-        "Content-Type": file.type,
-      },
-      body: file,
-    });
+      // 1. Get presigned URL
+      const res = await fetch(`${API_BASE}/upload-url`);
+      const data = await res.json();
 
-    alert("Uploaded!");
-    fetchImages(); // refresh gallery
+      // 2. Upload to S3
+      await fetch(data.uploadUrl, {
+        method: "PUT",
+        headers: {
+          "Content-Type": file.type,
+        },
+        body: file,
+      });
+
+      alert("Upload successful!");
+      setFile(null);
+      fetchImages();
+
+    } catch (err) {
+      console.error(err);
+      alert("Upload failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Download with watermark
+  const handleDownload = async (key) => {
+    try {
+      setLoading(true);
+
+      const res = await fetch(`${API_BASE}/download?key=${key}`);
+      const data = await res.json();
+
+      // Open processed image
+      window.open(data.url, "_blank");
+
+    } catch (err) {
+      console.error(err);
+      alert("Download failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div style={{ padding: 30 }}>
-      <h1>Wallpaper App</h1>
+    <div style={styles.container}>
+      <h1 style={styles.title}>Wallpaper App</h1>
 
-      <input type="file" onChange={(e) => setFile(e.target.files[0])} />
-      <button onClick={handleUpload}>Upload</button>
+      {/* Upload Section */}
+      <div style={styles.uploadBox}>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => setFile(e.target.files[0])}
+        />
 
+        <button onClick={handleUpload} style={styles.button}>
+          {loading ? "Uploading..." : "Upload"}
+        </button>
+      </div>
+
+      {/* Gallery */}
       <h2>Gallery</h2>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+      <div style={styles.grid}>
         {images.map((img, i) => (
-          <img
-            key={i}
-            src={img.url}
-            alt=""
-            width="200"
-          />
+          <div key={i} style={styles.card}>
+            <img src={img.url} alt="" style={styles.image} />
+
+            <button
+              style={styles.downloadBtn}
+              onClick={() => handleDownload(img.key)}
+            >
+              Download (Watermarked)
+            </button>
+          </div>
         ))}
       </div>
     </div>
@@ -59,3 +112,43 @@ function App() {
 }
 
 export default App;
+
+// 🎨 Simple styling
+const styles = {
+  container: {
+    padding: 30,
+    fontFamily: "Arial",
+  },
+  title: {
+    marginBottom: 20,
+  },
+  uploadBox: {
+    marginBottom: 20,
+  },
+  button: {
+    marginLeft: 10,
+    padding: "6px 12px",
+    cursor: "pointer",
+  },
+  grid: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: 15,
+  },
+  card: {
+    border: "1px solid #ddd",
+    padding: 10,
+    borderRadius: 8,
+  },
+  image: {
+    width: 200,
+    height: 150,
+    objectFit: "cover",
+    display: "block",
+  },
+  downloadBtn: {
+    marginTop: 10,
+    padding: "5px 10px",
+    cursor: "pointer",
+  },
+};
