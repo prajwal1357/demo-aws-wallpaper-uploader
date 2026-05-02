@@ -202,17 +202,25 @@ function App() {
             <span className="bg-slate-800 text-cyan-400 text-xs font-semibold px-3 py-1 rounded-full">{images.length} Wallpapers</span>
           </div>
 
-          <div className="flex items-center gap-3 bg-slate-900/50 p-2 rounded-xl border border-white/5 shadow-lg">
-            <svg className="w-5 h-5 text-slate-400 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-            <input 
-              type="text" 
-              value={watermark}
-              onChange={(e) => setWatermark(e.target.value)}
-              placeholder="Enter custom watermark..."
-              className="bg-transparent border-none text-white focus:outline-none focus:ring-0 w-64 placeholder:text-slate-600 text-sm"
-            />
+          <div className="flex flex-col md:items-end gap-1.5">
+            <span className="text-xs text-slate-400 ml-2 md:ml-0 flex items-center gap-1.5">
+              <svg className="w-4 h-4 text-cyan-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Type here to change the watermark live!
+            </span>
+            <div className="flex items-center gap-3 bg-slate-900/80 p-2.5 rounded-xl border-2 border-cyan-500/30 shadow-[0_0_15px_rgba(6,182,212,0.15)] focus-within:border-cyan-400 focus-within:shadow-[0_0_25px_rgba(6,182,212,0.3)] transition-all duration-300">
+              <svg className="w-5 h-5 text-cyan-400 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+              <input 
+                type="text" 
+                value={watermark}
+                onChange={(e) => setWatermark(e.target.value)}
+                placeholder="Enter custom watermark..."
+                className="bg-transparent border-none text-white focus:outline-none focus:ring-0 w-64 placeholder:text-slate-500 text-sm font-medium"
+              />
+            </div>
           </div>
         </div>
 
